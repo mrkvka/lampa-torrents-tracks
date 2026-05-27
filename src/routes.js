@@ -1,8 +1,9 @@
-const path = require('path');
+﻿const path = require('path');
 const validation = require('./lib/validation');
 const { createTorrServerClient } = require('./lib/torrserver');
 const staticServer = require('./lib/static');
 const ffprobeHandler = require('./handlers/ffprobe');
+const swarmHandler = require('./handlers/swarm');
 const { handleError, AppError, ERROR_CODES } = require('./lib/errors');
 const { defaultLogger } = require('./lib/logger');
 const { createCache } = require('./lib/cache');
@@ -414,6 +415,13 @@ function createRequestHandler(config) {
       return;
     }
 
+
+    if (pathname === '/api/v1/swarm' && req.method === 'GET') {
+      const hash = reqUrl.searchParams.get('hash') || '';
+      logger.info('API v1 swarm request', { requestId, hash: hash || 'all' });
+      swarmHandler.handleSwarmRequest(httpRes, hash.toLowerCase() || null, torrserver, logger, requestId);
+      return;
+    }
     staticServer.serveStatic(httpRes, pathname, baseDir, STATIC_CACHE_FILES);
   }
 
